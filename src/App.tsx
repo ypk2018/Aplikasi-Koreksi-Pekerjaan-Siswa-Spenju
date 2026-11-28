@@ -9,6 +9,7 @@ import {
   RefreshCw, CheckCircle, BarChart3, Users, BookOpen, 
   Award, Settings, Save, FileText, Check, Upload, Download
 } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
 interface Student {
   id: string;
@@ -757,6 +758,59 @@ export default function App() {
                   <span className="text-lg font-bold text-rose-800">{gradeCounts.D} <span className="text-[11px] font-normal">siswa</span></span>
                 </div>
               </div>
+            </div>
+
+            {/* Visualisasi Grafik Batang Distribusi Nilai Siswa (Recharts) */}
+            <div className="bg-white p-6 rounded-2xl shadow-sm border space-y-4 print:hidden">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 border-b pb-3">
+                <div>
+                  <h3 className="font-bold text-base text-slate-800 flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-emerald-700" />
+                    Grafik Distribusi Nilai Akhir Siswa (Rentang 0 - 100)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Memetakan jumlah siswa berdasarkan interval rentang nilai akhir untuk memudahkan evaluasi kemampuan kelas.
+                  </p>
+                </div>
+              </div>
+
+              {calculatedStudents.length === 0 ? (
+                <div className="p-8 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed text-sm">
+                  Belum ada data siswa untuk ditampilkan pada grafik.
+                </div>
+              ) : (
+                <div className="h-72 w-full pt-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={[
+                      { range: '0 - 59', jumlah: calculatedStudents.filter(s => s.finalScore < 60).length, fill: '#f43f5e' },
+                      { range: '60 - 69', jumlah: calculatedStudents.filter(s => s.finalScore >= 60 && s.finalScore < 70).length, fill: '#f59e0b' },
+                      { range: '70 - 79', jumlah: calculatedStudents.filter(s => s.finalScore >= 70 && s.finalScore < 80).length, fill: '#3b82f6' },
+                      { range: '80 - 89', jumlah: calculatedStudents.filter(s => s.finalScore >= 80 && s.finalScore < 90).length, fill: '#10b981' },
+                      { range: '90 - 100', jumlah: calculatedStudents.filter(s => s.finalScore >= 90 && s.finalScore <= 100).length, fill: '#8b5cf6' },
+                    ]}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis dataKey="range" tick={{ fontSize: 12 }} stroke="#64748b" />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 12 }} stroke="#64748b" />
+                      <Tooltip 
+                        contentStyle={{ backgroundColor: '#1e293b', color: '#fff', borderRadius: '0.75rem', border: 'none', fontSize: '12px' }}
+                        formatter={(value: any) => [`${value} siswa`, 'Jumlah']}
+                        labelFormatter={(label) => `Rentang Nilai: ${label}`}
+                      />
+                      <Bar dataKey="jumlah" radius={[8, 8, 0, 0]}>
+                        {[
+                          { fill: '#f43f5e' },
+                          { fill: '#f59e0b' },
+                          { fill: '#3b82f6' },
+                          { fill: '#10b981' },
+                          { fill: '#8b5cf6' }
+                        ].map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.fill} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
             </div>
 
             <div className="bg-white rounded-2xl shadow-sm border overflow-hidden">
