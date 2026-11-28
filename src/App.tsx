@@ -1199,13 +1199,6 @@ export default function App() {
                   >
                     <Plus className="w-4 h-4" /> Duplikasi untuk Kelas Lain
                   </button>
-                  <button
-                    onClick={handleRestoreIbuMarah}
-                    className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-xl text-sm font-bold flex items-center gap-1.5 shadow"
-                    title="Pulihkan data jika terhapus"
-                  >
-                    🔄 Pulihkan Data (Kalau Data Terhapus)
-                  </button>
                 </div>
               </div>
 
