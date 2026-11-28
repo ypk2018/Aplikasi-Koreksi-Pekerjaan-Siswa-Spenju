@@ -95,6 +95,26 @@ const INITIAL_STUDENTS: Student[] = [];
 
 export default function App() {
   const [config, setConfig] = useState<TestConfig>(() => {
+    const snap = localStorage.getItem('smp7_autosave_snapshot_v1');
+    if (snap) {
+      try {
+        const parsedSnap = JSON.parse(snap);
+        if (parsedSnap?.config) {
+          const parsed = parsedSnap.config;
+          const cleanKey = sanitizePgLetters(parsed?.pgKey || '');
+          const count = parsed?.pgKey !== undefined ? cleanKey.length : Math.max(0, Math.min(100, Number(parsed?.pgCount) || 0));
+          return {
+            ...DEFAULT_CONFIG,
+            ...parsed,
+            pgKey: cleanKey,
+            pgCount: count,
+            weightScheme: normalizeWeightScheme(parsed?.weightScheme),
+          };
+        }
+      } catch {
+        // fallback
+      }
+    }
     const saved = localStorage.getItem('smp7_config_v6');
     if (saved) {
       try {
@@ -116,6 +136,20 @@ export default function App() {
   });
 
   const [students, setStudents] = useState<Student[]>(() => {
+    const snap = localStorage.getItem('smp7_autosave_snapshot_v1');
+    if (snap) {
+      try {
+        const parsedSnap = JSON.parse(snap);
+        if (Array.isArray(parsedSnap?.students)) {
+          return parsedSnap.students.map((s: Student) => ({
+            ...s,
+            pgAnswers: sanitizeStudentPg(s.pgAnswers || '', 100),
+          }));
+        }
+      } catch {
+        // fallback
+      }
+    }
     const saved = localStorage.getItem('smp7_students_v6');
     if (saved) {
       try {
@@ -123,7 +157,7 @@ export default function App() {
         if (Array.isArray(parsed)) {
           return parsed.map((s: Student) => ({
             ...s,
-            pgAnswers: sanitizeStudentPg(s.pgAnswers || '', config.pgCount),
+            pgAnswers: sanitizeStudentPg(s.pgAnswers || '', 100),
           }));
         }
       } catch {
@@ -182,11 +216,13 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem('smp7_config_v6', JSON.stringify(config));
-  }, [config]);
+    localStorage.setItem('smp7_autosave_snapshot_v1', JSON.stringify({ config, students, timestamp: Date.now() }));
+  }, [config, students]);
 
   useEffect(() => {
     localStorage.setItem('smp7_students_v6', JSON.stringify(students));
-  }, [students]);
+    localStorage.setItem('smp7_autosave_snapshot_v1', JSON.stringify({ config, students, timestamp: Date.now() }));
+  }, [students, config]);
 
   useEffect(() => {
     localStorage.setItem('smp7_class_archives_v2', JSON.stringify(classArchives));
@@ -566,7 +602,10 @@ export default function App() {
               <p className="text-xs text-emerald-100">Aplikasi Analisis Hasil Soal Pilihan Ganda & Esai</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 px-3 py-2 bg-emerald-900 text-emerald-100 rounded-lg text-xs font-semibold shadow-inner">
+              <span>💾 Auto-Save Aktif (Aman Tutup Laptop)</span>
+            </div>
             <button onClick={() => window.print()} className="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-600 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow">
               <Printer className="w-4 h-4" /> Cetak PDF / Laporan
             </button>
