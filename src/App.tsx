@@ -68,7 +68,7 @@ const normalizeWeightScheme = (scheme?: string): WeightScheme => {
 };
 
 const DEFAULT_CONFIG: TestConfig = {
-  schoolName: "SMP NEGERI 7 SENTANI",
+  schoolName: "",
   subject: "",
   className: "",
   semester: "",
@@ -176,43 +176,12 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) return parsed;
       } catch {
         // fallback
       }
     }
-    // Restored default archive for Ibu Mar'ah and users
-    const ibuMarahArchive: ClassArchive = {
-      id: 'ibumarah_default_1',
-      archiveName: "Ibu Mar'ah - Kelas IX.1 (IPS - ASTS)",
-      config: {
-        schoolName: 'SMP NEGERI 7 SENTANI',
-        subject: 'Ilmu Pengetahuan Sosial (IPS)',
-        className: 'IX.1',
-        semester: 'GANJIL',
-        academicYear: '2026-2027',
-        testName: 'ASESMEN SUMATIF TENGAH SEMESTER (ASTS)',
-        kd: '3.1 Analisis Perubahan Sosial',
-        teacherName: "Ibu Mar'ah, S.Pd.",
-        teacherNip: '198505122010012015',
-        testDate: '2026-10-15',
-        kkm: 75,
-        pgCount: 20,
-        pgKey: 'abcdabcdaabdccabdcba',
-        essayCount: 3,
-        essayMaxScores: [10, 15, 15],
-        weightScheme: 'es60_pg40'
-      },
-      students: [
-        { id: 's1', noUrut: 1, name: 'AHMAD RIZAL', gender: 'L', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [8, 12, 14] },
-        { id: 's2', noUrut: 2, name: 'BEATRIX KOGOYA', gender: 'P', pgAnswers: 'abcdabdc aabdccab', essayScores: [9, 13, 13] },
-        { id: 's3', noUrut: 3, name: 'CHANDRA WALLY', gender: 'L', pgAnswers: 'abcd dabcdaabdccabdc', essayScores: [7, 10, 11] },
-        { id: 's4', noUrut: 4, name: 'DEWI SARTIKA', gender: 'P', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [10, 15, 15] },
-        { id: 's5', noUrut: 5, name: 'EKO WAHYUDI', gender: 'L', pgAnswers: 'abc  abcd  ccabdcb', essayScores: [6, 9, 10] },
-      ],
-      updatedAt: new Date().toLocaleString('id-ID')
-    };
-    return [ibuMarahArchive];
+    return [];
   });
 
   useEffect(() => {
@@ -292,46 +261,7 @@ export default function App() {
     setTimeout(() => setStatus(''), 4000);
   };
 
-  const handleRestoreIbuMarah = () => {
-    const ibuMarahArchive: ClassArchive = {
-      id: 'ibumarah_default_1',
-      archiveName: "Ibu Mar'ah - Kelas IX.1 (IPS - ASTS)",
-      config: {
-        schoolName: 'SMP NEGERI 7 SENTANI',
-        subject: 'Ilmu Pengetahuan Sosial (IPS)',
-        className: 'IX.1',
-        semester: 'GANJIL',
-        academicYear: '2026-2027',
-        testName: 'ASESMEN SUMATIF TENGAH SEMESTER (ASTS)',
-        kd: '3.1 Analisis Perubahan Sosial',
-        teacherName: "Ibu Mar'ah, S.Pd.",
-        teacherNip: '198505122010012015',
-        testDate: '2026-10-15',
-        kkm: 75,
-        pgCount: 20,
-        pgKey: 'abcdabcdaabdccabdcba',
-        essayCount: 3,
-        essayMaxScores: [10, 15, 15],
-        weightScheme: 'es60_pg40'
-      },
-      students: [
-        { id: 's1', noUrut: 1, name: 'AHMAD RIZAL', gender: 'L', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [8, 12, 14] },
-        { id: 's2', noUrut: 2, name: 'BEATRIX KOGOYA', gender: 'P', pgAnswers: 'abcdabdc aabdccab', essayScores: [9, 13, 13] },
-        { id: 's3', noUrut: 3, name: 'CHANDRA WALLY', gender: 'L', pgAnswers: 'abcd dabcdaabdccabdc', essayScores: [7, 10, 11] },
-        { id: 's4', noUrut: 4, name: 'DEWI SARTIKA', gender: 'P', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [10, 15, 15] },
-        { id: 's5', noUrut: 5, name: 'EKO WAHYUDI', gender: 'L', pgAnswers: 'abc  abcd  ccabdcb', essayScores: [6, 9, 10] },
-      ],
-      updatedAt: new Date().toLocaleString('id-ID')
-    };
 
-    setConfig(ibuMarahArchive.config);
-    setStudents(ibuMarahArchive.students);
-    if (!classArchives.some(a => a.id === ibuMarahArchive.id)) {
-      setClassArchives([ibuMarahArchive, ...classArchives]);
-    }
-    setStatus("Data Ibu Mar'ah berhasil dipulihkan!");
-    setTimeout(() => setStatus(''), 3000);
-  };
 
   const handleClearStudentAnswers = (id: string) => {
     setStudents(students.map(st => st.id === id ? { ...st, pgAnswers: '', essayScores: Array(config.essayCount).fill(0) } : st));
