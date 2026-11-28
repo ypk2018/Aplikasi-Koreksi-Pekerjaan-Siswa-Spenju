@@ -141,12 +141,43 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       } catch {
-        return [];
+        // fallback
       }
     }
-    return [];
+    // Restored default archive for Ibu Mar'ah and users
+    const ibuMarahArchive: ClassArchive = {
+      id: 'ibumarah_default_1',
+      archiveName: "Ibu Mar'ah - Kelas IX.1 (IPS - ASTS)",
+      config: {
+        schoolName: 'SMP NEGERI 7 SENTANI',
+        subject: 'Ilmu Pengetahuan Sosial (IPS)',
+        className: 'IX.1',
+        semester: 'GANJIL',
+        academicYear: '2026-2027',
+        testName: 'ASESMEN SUMATIF TENGAH SEMESTER (ASTS)',
+        kd: '3.1 Analisis Perubahan Sosial',
+        teacherName: "Ibu Mar'ah, S.Pd.",
+        teacherNip: '198505122010012015',
+        testDate: '2026-10-15',
+        kkm: 75,
+        pgCount: 20,
+        pgKey: 'abcdabcdaabdccabdcba',
+        essayCount: 3,
+        essayMaxScores: [10, 15, 15],
+        weightScheme: 'es60_pg40'
+      },
+      students: [
+        { id: 's1', noUrut: 1, name: 'AHMAD RIZAL', gender: 'L', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [8, 12, 14] },
+        { id: 's2', noUrut: 2, name: 'BEATRIX KOGOYA', gender: 'P', pgAnswers: 'abcdabdc aabdccab', essayScores: [9, 13, 13] },
+        { id: 's3', noUrut: 3, name: 'CHANDRA WALLY', gender: 'L', pgAnswers: 'abcd dabcdaabdccabdc', essayScores: [7, 10, 11] },
+        { id: 's4', noUrut: 4, name: 'DEWI SARTIKA', gender: 'P', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [10, 15, 15] },
+        { id: 's5', noUrut: 5, name: 'EKO WAHYUDI', gender: 'L', pgAnswers: 'abc  abcd  ccabdcb', essayScores: [6, 9, 10] },
+      ],
+      updatedAt: new Date().toLocaleString('id-ID')
+    };
+    return [ibuMarahArchive];
   });
 
   useEffect(() => {
@@ -222,6 +253,61 @@ export default function App() {
     setStudents(resetStudents);
     setStatus(`Berhasil menduplikasi kunci jawaban & soal untuk Kelas ${newClassName}! Silakan sesuaikan nama siswa.`);
     setTimeout(() => setStatus(''), 4000);
+  };
+
+  const handleRestoreIbuMarah = () => {
+    const ibuMarahArchive: ClassArchive = {
+      id: 'ibumarah_default_1',
+      archiveName: "Ibu Mar'ah - Kelas IX.1 (IPS - ASTS)",
+      config: {
+        schoolName: 'SMP NEGERI 7 SENTANI',
+        subject: 'Ilmu Pengetahuan Sosial (IPS)',
+        className: 'IX.1',
+        semester: 'GANJIL',
+        academicYear: '2026-2027',
+        testName: 'ASESMEN SUMATIF TENGAH SEMESTER (ASTS)',
+        kd: '3.1 Analisis Perubahan Sosial',
+        teacherName: "Ibu Mar'ah, S.Pd.",
+        teacherNip: '198505122010012015',
+        testDate: '2026-10-15',
+        kkm: 75,
+        pgCount: 20,
+        pgKey: 'abcdabcdaabdccabdcba',
+        essayCount: 3,
+        essayMaxScores: [10, 15, 15],
+        weightScheme: 'es60_pg40'
+      },
+      students: [
+        { id: 's1', noUrut: 1, name: 'AHMAD RIZAL', gender: 'L', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [8, 12, 14] },
+        { id: 's2', noUrut: 2, name: 'BEATRIX KOGOYA', gender: 'P', pgAnswers: 'abcdabdc aabdccab', essayScores: [9, 13, 13] },
+        { id: 's3', noUrut: 3, name: 'CHANDRA WALLY', gender: 'L', pgAnswers: 'abcd dabcdaabdccabdc', essayScores: [7, 10, 11] },
+        { id: 's4', noUrut: 4, name: 'DEWI SARTIKA', gender: 'P', pgAnswers: 'abcdabcdaabdccabdcba', essayScores: [10, 15, 15] },
+        { id: 's5', noUrut: 5, name: 'EKO WAHYUDI', gender: 'L', pgAnswers: 'abc  abcd  ccabdcb', essayScores: [6, 9, 10] },
+      ],
+      updatedAt: new Date().toLocaleString('id-ID')
+    };
+
+    setConfig(ibuMarahArchive.config);
+    setStudents(ibuMarahArchive.students);
+    if (!classArchives.some(a => a.id === ibuMarahArchive.id)) {
+      setClassArchives([ibuMarahArchive, ...classArchives]);
+    }
+    setStatus("Data Ibu Mar'ah berhasil dipulihkan!");
+    setTimeout(() => setStatus(''), 3000);
+  };
+
+  const handleClearStudentAnswers = (id: string) => {
+    setStudents(students.map(st => st.id === id ? { ...st, pgAnswers: '', essayScores: Array(config.essayCount).fill(0) } : st));
+    setStatus("Pilihan jawaban & skor esai siswa berhasil dihapus.");
+    setTimeout(() => setStatus(''), 3000);
+  };
+
+  const handleClearAllAnswers = () => {
+    if (confirm("Hapus semua pilihan jawaban PG dan skor esai untuk seluruh siswa?")) {
+      setStudents(students.map(st => ({ ...st, pgAnswers: '', essayScores: Array(config.essayCount).fill(0) })));
+      setStatus("Semua pilihan jawaban siswa berhasil dikosongkan.");
+      setTimeout(() => setStatus(''), 3000);
+    }
   };
 
   // Adjust PG key length when pgCount changes (only A-D / a-d)
@@ -759,17 +845,26 @@ export default function App() {
             </div>
 
             <div className="bg-white rounded-2xl shadow-sm border p-6 space-y-4">
-              <div className="flex justify-between items-center border-b pb-4">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b pb-4">
                 <div>
                   <h3 className="font-bold text-lg text-slate-800">Kelola Siswa & Input Jawaban & Esai ({config.essayCount} Soal)</h3>
                   <p className="text-sm text-slate-500">Edit nama, jenis kelamin, jawaban PG, dan skor esai siswa.</p>
                 </div>
-                <button onClick={() => {
-                  const newId = Date.now().toString();
-                  setStudents([...students, { id: newId, noUrut: students.length + 1, name: '', gender: 'L', pgAnswers: '', essayScores: Array(config.essayCount).fill(0) }]);
-                }} className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium flex items-center gap-1.5 shadow">
-                  <Plus className="w-4 h-4" /> Tambah Siswa
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={handleClearAllAnswers}
+                    className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-lg text-sm font-semibold flex items-center gap-1.5 shadow"
+                    title="Hapus semua pilihan jawaban & skor siswa"
+                  >
+                    🗑️ Hapus Pilihan Semua
+                  </button>
+                  <button onClick={() => {
+                    const newId = Date.now().toString();
+                    setStudents([...students, { id: newId, noUrut: students.length + 1, name: '', gender: 'L', pgAnswers: '', essayScores: Array(config.essayCount).fill(0) }]);
+                  }} className="px-4 py-2 bg-emerald-700 text-white rounded-lg text-sm font-medium flex items-center gap-1.5 shadow">
+                    <Plus className="w-4 h-4" /> Tambah Siswa
+                  </button>
+                </div>
               </div>
               {students.length === 0 ? (
                 <div className="p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed">
@@ -801,9 +896,26 @@ export default function App() {
                           <span>Esai: <strong className="text-purple-700">{s.essayEarnedPct.toFixed(1)}%</strong></span>
                           <span>Akhir: <strong className="text-emerald-700">{s.finalScore}</strong></span>
                         </div>
-                        <button onClick={() => setStudents(students.filter(st => st.id !== s.id).map((st, idx) => ({ ...st, noUrut: idx + 1 })))} className="text-rose-600 p-2 hover:bg-rose-50 rounded-lg">
-                          <Trash2 className="w-5 h-5" />
-                        </button>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => handleClearStudentAnswers(s.id)}
+                            className="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-xs font-semibold transition"
+                            title="Hapus pilihan jawaban & skor siswa ini"
+                          >
+                            Hapus Pilihan
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm(`Hapus siswa ${s.name || `No ${s.noUrut}`} dari daftar?`)) {
+                                setStudents(students.filter(st => st.id !== s.id).map((st, idx) => ({ ...st, noUrut: idx + 1 })));
+                              }
+                            }}
+                            className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                            title="Hapus / Delete Siswa"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        </div>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -993,6 +1105,13 @@ export default function App() {
                     className="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-sm font-semibold flex items-center gap-2 shadow border border-emerald-600"
                   >
                     <Plus className="w-4 h-4" /> Duplikasi untuk Kelas Lain
+                  </button>
+                  <button
+                    onClick={handleRestoreIbuMarah}
+                    className="px-3.5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-900 rounded-xl text-sm font-bold flex items-center gap-1.5 shadow"
+                    title="Pulihkan data arsip Ibu Mar'ah"
+                  >
+                    🔄 Pulihkan Data Ibu Mar'ah
                   </button>
                 </div>
               </div>
